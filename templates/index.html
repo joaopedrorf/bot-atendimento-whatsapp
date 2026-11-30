@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo · Bot de atendimento</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+</head>
+<body>
+  <main class="pagina">
+    <section class="explica">
+      <h1>Bot de atendimento para WhatsApp</h1>
+      <p>Demonstração com uma clínica fictícia. Converse como se fosse um cliente:</p>
+      <ul>
+        <li>digite <b>menu</b>, um número ou escreva do seu jeito ("quanto custa?", "vocês abrem sábado?");</li>
+        <li>agende uma avaliação: o bot pede nome e período e salva o pedido;</li>
+        <li>digite <b>4</b> para chamar um atendente humano;</li>
+        <li>digite <b>apagar meus dados</b> (LGPD).</li>
+      </ul>
+      <p class="selo">{% if ia_ligada %}IA ligada: perguntas fora da lista são respondidas com as informações da clínica.{% else %}Modo sem IA: menu e perguntas frequentes.{% endif %}</p>
+    </section>
+
+    <section class="celular" aria-label="Conversa com o bot">
+      <header class="topo">
+        <div class="avatar" aria-hidden="true">SL</div>
+        <div><strong>{{ negocio.nome }}</strong><span>assistente virtual</span></div>
+      </header>
+      <div id="conversa" class="conversa" aria-live="polite"></div>
+      <form id="formulario" class="digitar" autocomplete="off">
+        <input id="texto" name="texto" maxlength="500" placeholder="Digite uma mensagem" aria-label="Mensagem" required>
+        <button type="submit" aria-label="Enviar">➤</button>
+      </form>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='chat.js') }}"></script>
+</body>
+</html>
