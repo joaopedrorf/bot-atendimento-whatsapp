@@ -5,6 +5,8 @@
 
 **▶ Teste agora / Try it: https://bot-atendimento-demo.onrender.com** (plano grátis: a 1ª visita pode levar ~1 min para acordar)
 
+![Conversa de exemplo](docs/demo.png)
+
 ## O que faz
 - **Menu e perguntas do jeito da pessoa**: "vocês abrem sábado?", "quanto custa?", "aceita pix?". Entende sem acento e com erro de digitação ("orario", "qnto custa o clareamnto").
 - **Botões de resposta rápida**: no WhatsApp viram botões e lista nativos; tocar vale como digitar.
