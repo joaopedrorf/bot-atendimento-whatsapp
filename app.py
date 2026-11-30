@@ -1,4 +1,5 @@
 """Site do bot: simulador na página inicial + webhook do WhatsApp oficial."""
+import base64
 import logging
 import os
 import secrets
@@ -81,7 +82,8 @@ def create_app(config=None):
         if not app.limitador.permitir(visitante):
             return jsonify(respostas=['⏳ Muitas mensagens seguidas. Espere um minuto.']), 429
         texto = str((request.get_json(silent=True) or {}).get('texto', ''))
-        return jsonify(respostas=bot.responder(visitante, texto, negocio, ia=app.ia))
+        resposta = bot.responder(visitante, texto, negocio, ia=app.ia)
+        return jsonify(respostas=resposta.textos, botoes=[{'id': i, 'titulo': t} for i, t in resposta.botoes])
 
     @app.route('/webhook', methods=['GET'])
     def verificar_webhook():
@@ -106,13 +108,32 @@ def create_app(config=None):
                 vistas.popitem(last=False)
             if not app.limitador.permitir(telefone):
                 continue
-            for resposta in bot.responder(telefone, texto, negocio, ia=app.ia):
+            resposta = bot.responder(telefone, texto, negocio, ia=app.ia)
+            for n, mensagem in enumerate(resposta.textos, start=1):
+                ultima = n == len(resposta.textos)
                 try:
-                    whatsapp.enviar(telefone, resposta)
+                    whatsapp.enviar(telefone, mensagem, botoes=resposta.botoes if ultima else ())
                 except Exception:  # falha de rede não pode derrubar o aviso inteiro
                     logging.exception('Falha ao enviar para %s', whatsapp.mascarar(telefone))
                     break
         return {'ok': True}  # sempre 200 rápido: senão a Meta reenvia o mesmo aviso
+
+    @app.route('/painel')
+    def painel():
+        """Pedidos de agendamento para a recepção. Desligado se PAINEL_SENHA não existir."""
+        senha = os.getenv('PAINEL_SENHA', '')
+        if not senha:
+            abort(404)
+        cabecalho = request.headers.get('Authorization', '')
+        try:
+            enviada = base64.b64decode(cabecalho.removeprefix('Basic ')).decode('utf-8').partition(':')[2]
+        except ValueError:
+            enviada = ''
+        if not app.limitador.permitir('painel:' + (request.remote_addr or '')):
+            abort(429)
+        if not secrets.compare_digest(enviada.encode('utf-8'), senha.encode('utf-8')):
+            return '', 401, {'WWW-Authenticate': 'Basic realm="painel"'}
+        return render_template('painel.html', negocio=negocio, pedidos=banco.pedidos())
 
     @app.route('/saude')
     def saude():

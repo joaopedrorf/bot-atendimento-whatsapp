@@ -3,6 +3,7 @@
 const conversa = document.getElementById('conversa');
 const formulario = document.getElementById('formulario');
 const campo = document.getElementById('texto');
+const atalhos = document.getElementById('atalhos');
 
 function balao(texto, lado) {
   const div = document.createElement('div');
@@ -25,7 +26,24 @@ function balao(texto, lado) {
   conversa.scrollTop = conversa.scrollHeight;
 }
 
+// Botões de resposta rápida: na tela aparece o rótulo, para o bot vai o id (como no WhatsApp)
+function mostrarBotoes(botoes) {
+  atalhos.replaceChildren();
+  for (const b of botoes) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.textContent = b.titulo;
+    botao.addEventListener('click', () => {
+      atalhos.replaceChildren();
+      balao(b.titulo, 'eu');
+      enviar(b.id, false);
+    });
+    atalhos.appendChild(botao);
+  }
+}
+
 async function enviar(texto, mostrar = true) {
+  atalhos.replaceChildren();
   if (mostrar) balao(texto, 'eu');
   const digitando = document.createElement('div');
   digitando.className = 'balao bot digitando';
@@ -40,6 +58,7 @@ async function enviar(texto, mostrar = true) {
     const dados = await resp.json();
     digitando.remove();
     for (const r of dados.respostas || []) balao(r, 'bot');
+    mostrarBotoes(dados.botoes || []);
   } catch (e) {
     digitando.remove();
     balao('Sem conexão. Tente de novo.', 'bot');

@@ -1,33 +1,104 @@
 {
   "nome": "Clínica Sorriso Leve",
   "tipo": "clínica odontológica (exemplo fictício)",
-  "horario": {"dias": [0, 1, 2, 3, 4], "abre": "08:00", "fecha": "18:00", "sabado_abre": "08:00", "sabado_fecha": "12:00"},
+  "horario": {
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "abre": "08:00",
+    "fecha": "18:00",
+    "sabado_abre": "08:00",
+    "sabado_fecha": "12:00"
+  },
   "boas_vindas": "Olá! 👋 Sou o assistente virtual da *Clínica Sorriso Leve*. Como posso ajudar?",
   "menu": [
-    {"id": "1", "titulo": "Horário e endereço", "faq": "horario"},
-    {"id": "2", "titulo": "Preços e convênios", "faq": "precos"},
-    {"id": "3", "titulo": "Agendar avaliação", "acao": "agendar"},
-    {"id": "4", "titulo": "Falar com atendente", "acao": "humano"}
+    {
+      "id": "1",
+      "titulo": "Horário e endereço",
+      "faq": "horario"
+    },
+    {
+      "id": "2",
+      "titulo": "Preços e convênios",
+      "faq": "precos"
+    },
+    {
+      "id": "3",
+      "titulo": "Agendar avaliação",
+      "acao": "agendar"
+    },
+    {
+      "id": "4",
+      "titulo": "Falar com atendente",
+      "acao": "humano"
+    }
   ],
   "faq": {
     "horario": {
-      "palavras": ["horario", "hora", "abre", "fecha", "funciona", "endereco", "onde", "fica", "localizacao", "sabado"],
-      "resposta": "🕗 Atendemos de *segunda a sexta, 8h às 18h*, e *sábado, 8h às 12h*.\n📍 Rua das Flores, 123, Centro (em frente à praça)."
+      "palavras": [
+        "horario",
+        "hora",
+        "abre",
+        "fecha",
+        "funciona",
+        "endereco",
+        "onde",
+        "fica",
+        "localizacao",
+        "sabado"
+      ],
+      "resposta": "🕗 Atendemos de *segunda a sexta, 8h às 18h*, e *sábado, 8h às 12h*.\n📍 Rua das Flores, 123, Centro (em frente à praça).",
+      "peso": 0.4
     },
     "precos": {
-      "palavras": ["preco", "valor", "quanto", "custa", "convenio", "plano", "pagamento", "parcela", "pix", "cartao"],
-      "resposta": "💰 A *avaliação é gratuita*. Limpeza a partir de R$ 150.\nAceitamos *Pix, cartão em até 10x* e os convênios OdontoPrev e Amil Dental."
+      "palavras": [
+        "preco",
+        "valor",
+        "quanto",
+        "custa",
+        "convenio",
+        "plano",
+        "pagamento",
+        "parcela",
+        "pix",
+        "cartao"
+      ],
+      "resposta": "💰 A *avaliação é gratuita*. Limpeza a partir de R$ 150.\nAceitamos *Pix, cartão em até 10x* e os convênios OdontoPrev e Amil Dental.",
+      "peso": 0.4
     },
     "clareamento": {
-      "palavras": ["clareamento", "clarear", "branco", "branquear", "manchado"],
+      "palavras": [
+        "clareamento",
+        "clarear",
+        "branco",
+        "branquear",
+        "manchado"
+      ],
       "resposta": "✨ Fazemos clareamento *a laser* (1 sessão) e *caseiro* (moldeira). O dentista indica o melhor na avaliação gratuita."
     },
     "urgencia": {
-      "palavras": ["dor", "urgencia", "urgente", "emergencia", "quebrou", "sangrando", "inchado"],
+      "palavras": [
+        "dor",
+        "urgencia",
+        "urgente",
+        "emergencia",
+        "quebrou",
+        "sangrando",
+        "inchado"
+      ],
       "resposta": "🚨 Em caso de dor ou urgência, temos *encaixe no mesmo dia*. Digite *4* para falar agora com a recepção."
     },
     "estacionamento": {
-      "palavras": ["estacionamento", "estacionar", "carro", "vaga"],
+      "palavras": [
+        "estacionamento",
+        "estacionar",
+        "carro",
+        "vaga"
+      ],
       "resposta": "🚗 Temos convênio com o estacionamento ao lado: *2 horas grátis* com o carimbo da recepção."
     }
   }

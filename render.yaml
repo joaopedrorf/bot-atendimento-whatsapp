@@ -1,0 +1,18 @@
+# Render (Blueprint): New > Blueprint e escolher este repositório.
+# Demo pública: SQLite que zera a cada deploy, sem IA e WhatsApp em modo simulado
+# (nenhuma chave aqui; para ligar, crie as variáveis no painel do Render).
+services:
+  - type: web
+    name: bot-atendimento-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4
+    healthCheckPath: /saude
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SEGURO
+        value: "1"

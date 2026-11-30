@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel da recepção</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+</head>
+<body>
+  <main class="painel">
+    <h1>Pedidos de avaliação · {{ negocio.nome }}</h1>
+    {% if pedidos %}
+    <table>
+      <thead><tr><th>Quando</th><th>Nome</th><th>Período</th><th>Telefone</th></tr></thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr><td>{{ p.criado_em.replace('T', ' ') }}</td><td>{{ p.nome }}</td><td>{{ p.periodo }}</td><td>{{ p.telefone }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Nenhum pedido ainda.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

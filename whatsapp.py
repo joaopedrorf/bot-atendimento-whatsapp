@@ -42,18 +42,42 @@ def mensagens_recebidas(dados):
     for entrada in dados.get('entry') or []:
         for mudanca in entrada.get('changes') or []:
             for msg in (mudanca.get('value') or {}).get('messages') or []:
-                if msg.get('type') == 'text' and isinstance(msg.get('from'), str):
+                if not isinstance(msg.get('from'), str):
+                    continue
+                if msg.get('type') == 'text':
                     yield msg['from'], (msg.get('text') or {}).get('body', ''), msg.get('id', '')
+                elif msg.get('type') == 'interactive':
+                    # Toque num botão ou item de lista: vale o id, como se a pessoa tivesse digitado
+                    escolha = msg.get('interactive') or {}
+                    resposta = escolha.get('button_reply') or escolha.get('list_reply') or {}
+                    if isinstance(resposta.get('id'), str):
+                        yield msg['from'], resposta['id'], msg.get('id', '')
 
 
-def enviar(telefone, texto, transporte=None):
+def montar_corpo(telefone, texto, botoes=()):
+    """Texto simples; com até 3 opções vira botões; com mais, vira lista (limites da Meta)."""
+    base = {'messaging_product': 'whatsapp', 'to': telefone}
+    if not botoes:
+        return {**base, 'type': 'text', 'text': {'body': texto}}
+    if len(botoes) <= 3:
+        acao = {'buttons': [{'type': 'reply', 'reply': {'id': i[:256], 'title': t[:20]}} for i, t in botoes]}
+        tipo = 'button'
+    else:
+        acao = {'button': 'Ver opções',
+                'sections': [{'title': 'Menu', 'rows': [{'id': i[:200], 'title': t[:24]} for i, t in botoes[:10]]}]}
+        tipo = 'list'
+    return {**base, 'type': 'interactive',
+            'interactive': {'type': tipo, 'body': {'text': texto[:1024]}, 'action': acao}}
+
+
+def enviar(telefone, texto, transporte=None, botoes=()):
     c = configuracao()
     if not (c['token'] and c['phone_id']):
         log.info('[simulado] para %s: %s', mascarar(telefone), texto[:80])
         return 'simulado'
     if not c['phone_id'].isdigit():
         raise ValueError('WHATSAPP_PHONE_ID deve ter só números')
-    corpo = {'messaging_product': 'whatsapp', 'to': telefone, 'type': 'text', 'text': {'body': texto}}
+    corpo = montar_corpo(telefone, texto, botoes)
     url = f'https://graph.facebook.com/{VERSAO_API}/{c["phone_id"]}/messages'
     (transporte or _post)(url, corpo, c['token'])
     return 'enviado'

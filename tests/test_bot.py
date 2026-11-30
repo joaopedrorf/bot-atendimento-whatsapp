@@ -32,8 +32,12 @@ def negocio():
     return bot.carregar_negocio()
 
 
-def falar(texto, negocio, tel='5511999990000', **kw):
+def responder(texto, negocio, tel='5511999990000', **kw):
     return bot.responder(tel, texto, negocio, agora=kw.pop('agora', TERCA_10H), **kw)
+
+
+def falar(texto, negocio, tel='5511999990000', **kw):
+    return responder(texto, negocio, tel, **kw).textos
 
 
 # ---------- Conversa ----------
@@ -174,7 +178,7 @@ def cliente_web(monkeypatch):
 
 def test_webhook_assinado_responde(cliente_web, monkeypatch):
     enviados = []
-    monkeypatch.setattr(whatsapp, 'enviar', lambda tel, txt: enviados.append((tel, txt)))
+    monkeypatch.setattr(whatsapp, 'enviar', lambda tel, txt, botoes=(): enviados.append((tel, txt, botoes)))
     corpo = json.dumps(evento('1')).encode()
     r = cliente_web.post('/webhook', data=corpo, headers={'X-Hub-Signature-256': assinar(corpo)},
                          content_type='application/json')
@@ -250,3 +254,114 @@ def test_limitador():
     assert lim.permitir('a', 0) and lim.permitir('a', 1)
     assert not lim.permitir('a', 2)
     assert lim.permitir('a', 61)
+
+
+# ---------- Melhorias: erro de digitação, botões, conversa esquecida, painel ----------
+
+@pytest.mark.parametrize('pergunta,trecho', [
+    ('qual o orario de vcs', 'segunda a sexta'),
+    ('qnto custa o clareamnto', 'clareamento'),
+    ('tem estacionameto?', '2 horas'),
+])
+def test_entende_erro_de_digitacao(negocio, pergunta, trecho):
+    assert trecho in falar(pergunta, negocio)[0]
+
+
+def test_palavra_curta_nao_vira_outra(negocio):
+    assert 'não entendi' in falar('oii xyz', negocio)[0]
+
+
+def test_menu_vem_com_botoes_e_saudacao(negocio):
+    r = responder('oi', negocio)
+    assert r.textos[0].startswith('Bom dia!')
+    assert [i for i, _ in r.botoes] == ['1', '2', '3', '4']
+    assert responder('menu', negocio, agora=datetime(2026, 12, 1, 20, 0)).textos[0].startswith('Boa noite!')
+
+
+def test_periodo_vem_com_botoes(negocio):
+    falar('3', negocio)
+    assert responder('Lia', negocio).botoes == [('1', 'Manhã'), ('2', 'Tarde')]
+
+
+def test_agradecimento_curto_e_pergunta_com_obrigado(negocio):
+    assert 'agradecemos' in falar('Obrigada!', negocio)[0]
+    assert 'R$ 150' in falar('obrigada, e quanto custa a limpeza?', negocio)[0]
+
+
+def test_conversa_parada_volta_ao_inicio(negocio):
+    falar('3', negocio, agora=datetime(2026, 12, 1, 10, 0))
+    # 2 horas depois a pessoa manda "1": é o menu, não um nome
+    assert 'segunda a sexta' in falar('1', negocio, agora=datetime(2026, 12, 1, 12, 0))[0]
+
+
+def test_conversa_recente_continua(negocio):
+    falar('3', negocio, agora=datetime(2026, 12, 1, 10, 0))
+    assert 'Prazer' in falar('Rui', negocio, agora=datetime(2026, 12, 1, 10, 10))[0]
+
+
+def test_corpo_whatsapp_texto_botoes_e_lista():
+    assert whatsapp.montar_corpo('1', 'oi')['type'] == 'text'
+    botoes = whatsapp.montar_corpo('1', 'oi', [('1', 'Manhã'), ('2', 'Tarde')])
+    assert botoes['interactive']['type'] == 'button'
+    assert botoes['interactive']['action']['buttons'][1]['reply'] == {'id': '2', 'title': 'Tarde'}
+    lista = whatsapp.montar_corpo('1', 'oi', [(str(i), 'Opção com título bem comprido demais') for i in range(4)])
+    assert lista['interactive']['type'] == 'list'
+    assert len(lista['interactive']['action']['sections'][0]['rows'][0]['title']) <= 24
+
+
+def test_toque_no_botao_chega_como_texto():
+    dados = {'entry': [{'changes': [{'value': {'messages': [
+        {'from': '55', 'id': 'w1', 'type': 'interactive', 'interactive': {'type': 'button_reply',
+         'button_reply': {'id': '2', 'title': 'Tarde'}}},
+        {'from': '55', 'id': 'w2', 'type': 'interactive', 'interactive': {'type': 'list_reply',
+         'list_reply': {'id': '3', 'title': 'Agendar'}}},
+        {'from': '55', 'id': 'w3', 'type': 'interactive', 'interactive': {'button_reply': {'id': 7}}},
+    ]}}]}]}
+    assert list(whatsapp.mensagens_recebidas(dados)) == [('55', '2', 'w1'), ('55', '3', 'w2')]
+
+
+def test_webhook_manda_botoes_so_na_ultima_mensagem(cliente_web, monkeypatch):
+    enviados = []
+    monkeypatch.setattr(whatsapp, 'enviar', lambda tel, txt, botoes=(): enviados.append(botoes))
+    corpo = json.dumps(evento('oi', msg_id='wamid.oi')).encode()
+    cliente_web.post('/webhook', data=corpo, headers={'X-Hub-Signature-256': assinar(corpo)},
+                     content_type='application/json')
+    assert enviados[0] == () and len(enviados[-1]) == 4
+
+
+def test_simulador_devolve_botoes(cliente_web):
+    cliente_web.get('/')
+    r = cliente_web.post('/api/mensagem', json={'texto': 'menu'})
+    assert r.json['botoes'][0] == {'id': '1', 'titulo': 'Horário e endereço'}
+
+
+def test_painel_desligado_sem_senha(cliente_web, monkeypatch):
+    monkeypatch.delenv('PAINEL_SENHA', raising=False)
+    assert cliente_web.get('/painel').status_code == 404
+
+
+def test_painel_exige_senha(cliente_web, monkeypatch, negocio):
+    import base64
+    monkeypatch.setenv('PAINEL_SENHA', 'senha-forte')
+    falar('3', negocio)
+    falar('Bia Souza', negocio)
+    falar('1', negocio)
+    assert cliente_web.get('/painel').status_code == 401
+    for errada in ['x:errada', 'x:ção', '%%%']:
+        cab = 'Basic ' + base64.b64encode(errada.encode()).decode()
+        assert cliente_web.get('/painel', headers={'Authorization': cab}).status_code == 401
+    cab = 'Basic ' + base64.b64encode(b'recepcao:senha-forte').decode()
+    r = cliente_web.get('/painel', headers={'Authorization': cab})
+    assert r.status_code == 200 and 'Bia Souza' in r.text
+
+
+def test_banco_antigo_ganha_coluna_nova(tmp_path):
+    import sqlite3
+    caminho = str(tmp_path / 'velho.db')
+    velho = sqlite3.connect(caminho)
+    velho.execute('CREATE TABLE conversas (telefone TEXT PRIMARY KEY, estado TEXT, nome TEXT)')
+    velho.commit()
+    velho.close()
+    banco.conectar(caminho)
+    banco.mudar_estado('1', 'humano')
+    assert banco.conversa('1')['estado'] == 'humano'

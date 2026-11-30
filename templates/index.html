@@ -15,6 +15,7 @@
         <li>digite <b>menu</b>, um número ou escreva do seu jeito ("quanto custa?", "vocês abrem sábado?");</li>
         <li>agende uma avaliação: o bot pede nome e período e salva o pedido;</li>
         <li>digite <b>4</b> para chamar um atendente humano;</li>
+        <li>toque nos botões de resposta rápida (no WhatsApp viram botões de verdade);</li>
         <li>digite <b>apagar meus dados</b> (LGPD).</li>
       </ul>
       <p class="selo">{% if ia_ligada %}IA ligada: perguntas fora da lista são respondidas com as informações da clínica.{% else %}Modo sem IA: menu e perguntas frequentes.{% endif %}</p>
@@ -26,6 +27,7 @@
         <div><strong>{{ negocio.nome }}</strong><span>assistente virtual</span></div>
       </header>
       <div id="conversa" class="conversa" aria-live="polite"></div>
+      <div id="atalhos" class="atalhos" aria-label="Respostas rápidas"></div>
       <form id="formulario" class="digitar" autocomplete="off">
         <input id="texto" name="texto" maxlength="500" placeholder="Digite uma mensagem" aria-label="Mensagem" required>
         <button type="submit" aria-label="Enviar">➤</button>

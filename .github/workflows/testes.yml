@@ -1,0 +1,31 @@
+# Roda os testes e as verificações de segurança a cada envio e pull request.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Permissão mínima: só lê o código
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependências
+        run: pip install -r requirements.txt pytest pyflakes bandit pip-audit
+      - name: Verificar o código (pyflakes)
+        run: pyflakes *.py tests/
+      - name: Rodar os testes
+        run: python -m pytest -q
+      - name: Procurar falhas de segurança no código (bandit)
+        run: bandit -q -r . -x ./tests
+      - name: Procurar bibliotecas com falhas conhecidas (pip-audit)
+        run: pip-audit -r requirements.txt
