@@ -3,6 +3,8 @@
 🇧🇷 Bot de atendimento para pequenos negócios: responde perguntas frequentes, agenda avaliações e chama um atendente humano quando precisa. Exemplo com uma clínica fictícia.
 🇺🇸 WhatsApp customer-service bot for small businesses: answers FAQs, books appointments and hands off to a human. Demo with a fictional clinic.
 
+**▶ Teste agora / Try it: https://bot-atendimento-demo.onrender.com** (plano grátis: a 1ª visita pode levar ~1 min para acordar)
+
 ## O que faz
 - **Menu e perguntas do jeito da pessoa**: "vocês abrem sábado?", "quanto custa?", "aceita pix?". Entende sem acento e com erro de digitação ("orario", "qnto custa o clareamnto").
 - **Botões de resposta rápida**: no WhatsApp viram botões e lista nativos; tocar vale como digitar.
