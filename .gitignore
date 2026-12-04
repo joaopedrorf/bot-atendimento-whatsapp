@@ -1,5 +1,13 @@
+# Segredos: só o .env.exemplo (sem valores) vai para o git
 .env
+.env.*
+!.env.exemplo
+# Ambiente, cache e banco local
 .venv/
 instance/
 __pycache__/
+*.pyc
+.pytest_cache/
 *.db
+*.sqlite3
+*.log
