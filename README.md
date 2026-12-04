@@ -5,7 +5,7 @@
 
 **▶ Teste agora / Try it: https://bot-atendimento-demo.onrender.com** (plano grátis: a 1ª visita pode levar ~1 min para acordar)
 
-![Conversa de exemplo](docs/demo.png)
+![Conversa de exemplo: agendamento pelo bot](docs/demo.gif)
 
 ## O que faz
 - **Menu e perguntas do jeito da pessoa**: "vocês abrem sábado?", "quanto custa?", "aceita pix?". Entende sem acento e com erro de digitação ("orario", "qnto custa o clareamnto").
