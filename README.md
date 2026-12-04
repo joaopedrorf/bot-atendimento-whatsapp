@@ -74,7 +74,7 @@ A WhatsApp customer-service bot for small businesses, shown with a fictional den
 - Answers FAQs written the way people type (no accents, typos), with native quick-reply buttons.
 - Books appointments step by step and lists them in a password-protected reception panel.
 - Hands off to a human and warns when outside business hours.
-- Optional AI (Claude) that answers **only** from the business data and never makes things up.
+- Optional AI (Claude), instructed to answer only from the business data and to refer the customer to the front desk when unsure.
 - Security: Meta webhook HMAC signature check, rate limit, strict Content-Security-Policy, no secrets in code; LGPD (Brazilian GDPR) "delete my data" command.
 - Runs in simulated mode with no accounts: `pip install -r requirements.txt && python app.py`, then open http://127.0.0.1:5000. Tests: `python -m pytest -q`.
 - To switch businesses, edit `negocio.json` only; no code changes needed.
